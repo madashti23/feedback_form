@@ -1,0 +1,65 @@
+{
+ "actions": [],
+ "creation": "2026-12-28 22:30:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "enable_feedback_page",
+  "section_break_text",
+  "page_heading",
+  "page_intro",
+  "success_message"
+ ],
+ "fields": [
+  {
+   "default": "1",
+   "fieldname": "enable_feedback_page",
+   "fieldtype": "Check",
+   "label": "Enable Feedback Page"
+  },
+  {
+   "fieldname": "section_break_text",
+   "fieldtype": "Section Break",
+   "label": "Page Text"
+  },
+  {
+   "fieldname": "page_heading",
+   "fieldtype": "Data",
+   "label": "Page Heading"
+  },
+  {
+   "fieldname": "page_intro",
+   "fieldtype": "Small Text",
+   "label": "Page Intro"
+  },
+  {
+   "fieldname": "success_message",
+   "fieldtype": "Data",
+   "label": "Success Message"
+  }
+ ],
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-28 22:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "Feedback Form",
+ "name": "Feedback Form Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 0,
+   "export": 0,
+   "print": 0,
+   "read": 1,
+   "report": 0,
+   "role": "System Manager",
+   "share": 0,
+   "write": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

@@ -1,0 +1,89 @@
+{% extends "templates/web.html" %}
+
+{% block title %}{{ heading }}{% endblock %}
+
+{% block page_content %}
+<div class="row">
+	<div class="col-md-8 col-md-offset-2">
+		<h1>{{ heading }}</h1>
+		<p class="text-muted">{{ intro }}</p>
+		<form id="feedback-form">
+			<div class="form-group">
+				<label for="visitor_name">Name</label>
+				<input type="text" class="form-control" id="visitor_name" name="visitor_name" maxlength="140" required>
+			</div>
+			<div class="form-group">
+				<label for="email">Email</label>
+				<input type="email" class="form-control" id="email" name="email" maxlength="140">
+			</div>
+			<div class="form-group">
+				<label for="message">Message</label>
+				<textarea class="form-control" id="message" name="message" rows="5" maxlength="5000" required></textarea>
+			</div>
+			<button type="submit" class="btn btn-primary">Send feedback</button>
+		</form>
+		<div id="feedback-message" class="alert" style="display: none; margin-top: 15px;"></div>
+	</div>
+</div>
+<script>
+	(function () {
+		var form = document.getElementById("feedback-form");
+		var messageBox = document.getElementById("feedback-message");
+		var successMessage = {{ success_message|tojson }};
+
+		function showMessage(text, kind) {
+			messageBox.textContent = text;
+			messageBox.className = "alert alert-" + kind;
+			messageBox.style.display = "block";
+		}
+
+		form.addEventListener("submit", function (event) {
+			event.preventDefault();
+			var button = form.querySelector("button[type=submit]");
+			button.disabled = true;
+			messageBox.style.display = "none";
+			fetch("/api/method/feedback_form.api.submit_feedback", {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json",
+					"X-Frappe-CSRF-Token": "{{ csrf_token }}"
+				},
+				body: JSON.stringify({
+					visitor_name: form.visitor_name.value,
+					email: form.email.value,
+					message: form.message.value
+				})
+			})
+				.then(function (response) {
+					return response.json().then(function (data) {
+						return { ok: response.ok, data: data };
+					});
+				})
+				.then(function (result) {
+					if (!result.ok || result.data.exc) {
+						var text = "Could not send feedback.";
+						if (result.data._server_messages) {
+							try {
+								var messages = JSON.parse(result.data._server_messages).map(function (item) {
+									return JSON.parse(item).message;
+								});
+								if (messages.length) text = messages.join(" ");
+							} catch (error) {
+								// keep the default message
+							}
+						}
+						throw new Error(text);
+					}
+					form.reset();
+					showMessage(successMessage, "success");
+				})
+				.catch(function (error) {
+					showMessage(error.message || "Could not send feedback.", "danger");
+				})
+				.then(function () {
+					button.disabled = false;
+				});
+		});
+	})();
+</script>
+{% endblock %}
